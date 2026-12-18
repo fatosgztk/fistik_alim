@@ -1,0 +1,58 @@
+{% load static %}<!doctype html>
+<html lang="tr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Siirt Fıstığı Alım Sistemi · Giriş</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/site.css' %}">
+</head><body>
+<canvas id="sahne3d" aria-hidden="true"></canvas>
+<div class="giris-sarmal">
+  <div class="giris-kart">
+    <span class="rozet">🌰 Siirt Fıstığı</span>
+    <h1>Alım ve Üretici<br>Ödeme Sistemi</h1>
+    <p class="alt">Tartımdan ödemeye, her teslimat kayıt altında.</p>
+    <form id="girisFormu">
+      <label for="ad">Kullanıcı adı</label>
+      <input id="ad" autocomplete="username" required autofocus placeholder="ör. kantarci ya da U-00042">
+      <label for="sifre">Şifre</label>
+      <input id="sifre" type="password" autocomplete="current-password" required>
+      <button class="btn tam" type="submit">Giriş yap</button>
+    </form>
+    <form id="sifreFormu" class="gizli">
+      <p class="alt">Geçici şifrenizle girdiniz. Devam etmek için yeni bir şifre belirleyin.</p>
+      <label for="yeniSifre">Yeni şifre (en az 8 karakter)</label>
+      <input id="yeniSifre" type="password" minlength="8" required>
+      <button class="btn tam" type="submit">Şifreyi kaydet ve devam et</button>
+    </form>
+    <p class="ipucu">Fıstıkların üzerine gelmeyi deneyin.</p>
+  </div>
+</div>
+<div id="bildirimler"></div>
+<script src="{% static 'js/three.min.js' %}"></script>
+<script src="{% static 'js/fistik3d.js' %}"></script>
+<script src="{% static 'js/ortak.js' %}"></script>
+<script>
+FistikSahnesi(document.getElementById('sahne3d'), {adet: 18});
+let eskiSifre = '';
+document.getElementById('girisFormu').addEventListener('submit', async e => {
+  e.preventDefault();
+  eskiSifre = document.getElementById('sifre').value;
+  try {
+    const r = await api('POST', '/auth/giris', {kullanici_adi: document.getElementById('ad').value.trim(), sifre: eskiSifre}, false);
+    oturumKaydet(r.token);
+    if (r.sifre_degistirilmeli) {
+      document.getElementById('girisFormu').classList.add('gizli');
+      document.getElementById('sifreFormu').classList.remove('gizli');
+    } else location.href = '/panel/';
+  } catch (h) { bildir(h.message, true); }
+});
+document.getElementById('sifreFormu').addEventListener('submit', async e => {
+  e.preventDefault();
+  try {
+    await api('POST', '/auth/sifre-degistir', {eski_sifre: eskiSifre, yeni_sifre: document.getElementById('yeniSifre').value});
+    location.href = '/panel/';
+  } catch (h) { bildir(h.message, true); }
+});
+</script>
+</body></html>
