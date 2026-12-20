@@ -41,14 +41,18 @@ function pencere(baslik, alanlar, onayYazisi = 'Kaydet') {
     // tip 'onay' tek bir onay kutusudur; rakam: n yalnızca rakam ve en fazla n hane kabul eder; yer silik örnektir.
     p.innerHTML = `<form class="pencere" autocomplete="off"><h3>${esc(baslik)}</h3>${alanlar.map(a => a.tip === 'secim'
       ? `<label>${esc(a.etiket)}</label><select name="${a.ad}">${a.secenekler.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('')}</select>`
+      : a.tip === 'bilgi'
+      ? `<p class="soluk" style="margin:12px 0 0">${esc(a.etiket)}</p>`
       : a.tip === 'onay'
       ? `<label class="onay-kutusu"><input type="checkbox" name="${a.ad}" ${a.zorunlu === false ? '' : 'required'}> ${esc(a.etiket)}</label>`
-      : `<label>${esc(a.etiket)}</label><input name="${a.ad}" type="${a.tip || 'text'}" value="${esc(a.deger || '')}" autocomplete="${a.tip === 'password' ? 'new-password' : 'off'}"${a.yer ? ` placeholder="${esc(a.yer)}"` : ''} ${a.rakam ? `inputmode="numeric" maxlength="${a.rakam}" data-rakam="${a.rakam}"` : ''} ${a.ondalik != null ? `inputmode="decimal" data-ondalik="${a.ondalik}"${a.maks != null ? ` data-maks="${a.maks}"` : ''}` : ''} ${a.zorunlu === false ? '' : 'required'}>`).join('')}
+      : `<label>${esc(a.etiket)}</label><input name="${a.ad}" type="${a.tip || 'text'}" value="${esc(a.deger || '')}" autocomplete="${a.tip === 'password' ? 'new-password' : 'off'}"${a.yer ? ` placeholder="${esc(a.yer)}"` : ''} ${a.rakam ? `inputmode="numeric" maxlength="${a.rakam}" data-rakam="${a.rakam}"` : ''}${a.desen ? ` pattern="${a.desen}" data-desen-mesaj="${esc(a.desenMesaj || '')}"` : ''} ${a.ondalik != null ? `inputmode="decimal" data-ondalik="${a.ondalik}"${a.maks != null ? ` data-maks="${a.maks}"` : ''}` : ''} ${a.zorunlu === false ? '' : 'required'}>`).join('')}
       <div class="satir" style="margin-top:20px;justify-content:flex-end"><button type="button" class="btn ikincil">Vazgeç</button><button class="btn">${esc(onayYazisi)}</button></div></form>`;
     document.body.appendChild(p);
     const f = p.querySelector('form');
     f.querySelector('.ikincil').onclick = () => { p.remove(); coz(null); };
-    f.onsubmit = e => { e.preventDefault(); const v = {}; alanlar.forEach(a => v[a.ad] = a.tip === 'onay' ? (f.elements[a.ad].checked ? 'evet' : '') : f.elements[a.ad].value.trim()); p.remove(); coz(v); };
+    f.onsubmit = e => { e.preventDefault(); const v = {}; alanlar.filter(a => a.tip !== 'bilgi').forEach(a => v[a.ad] = a.tip === 'onay' ? (f.elements[a.ad].checked ? 'evet' : '') : f.elements[a.ad].value.trim()); p.remove(); coz(v); };
+    // desen: biçime uymayan değerde pencere kapanmaz, kutunun yanında Türkçe uyarı çıkar.
+    f.querySelectorAll('input[data-desen-mesaj]').forEach(i => { i.oninvalid = () => i.setCustomValidity(i.validity.valueMissing ? '' : i.dataset.desenMesaj); i.addEventListener('input', () => i.setCustomValidity('')); });
     const ilk = f.querySelector('input,select'); if (ilk) ilk.focus();
   });
 }

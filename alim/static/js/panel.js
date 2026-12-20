@@ -161,7 +161,7 @@ async function ekranYeniTeslimat() {
   kipiAyarla(await kantarKipi());
   $('#kendisi').onchange = e => $('#getiren').classList.toggle('gizli', e.target.checked);
   $('#yeniUretici').onclick = async () => {
-    const v = await pencere('Yeni üretici kaydı', [{ ad: 'ad_soyad', etiket: 'Ad soyad' }, { ad: 'tc', etiket: 'TC kimlik no', rakam: 11, yer: '11 haneli' }, { ad: 'telefon', etiket: 'Telefon', rakam: 11, yer: '05XXXXXXXXX' },
+    const v = await pencere('Yeni üretici kaydı', [{ ad: 'ad_soyad', etiket: 'Ad soyad' }, { ad: 'tc', etiket: 'TC kimlik no', rakam: 11, yer: '11 haneli', desen: '[0-9]{11}', desenMesaj: 'TC kimlik no 11 haneli olmalı.' }, { ad: 'telefon', etiket: 'Telefon', rakam: 11, yer: '05XXXXXXXXX', desen: '05[0-9]{9}', desenMesaj: 'Telefon 05 ile başlayan 11 haneli olmalı.' },
     { ad: 'koy', etiket: 'Köy / adres (isteğe bağlı)', zorunlu: false }, { ad: 'kvkk', etiket: 'Üreticiye KVKK aydınlatma metni anlatıldı', tip: 'onay' }]);
     if (!v) return;
     const u = await guvenli(() => api('POST', '/ureticiler', { ad_soyad: v.ad_soyad, tc_kimlik_no: v.tc, telefon: v.telefon, koy_adres: v.koy, kvkk_aydinlatma: v.kvkk === 'evet' }), 'Üretici kaydedildi.');
@@ -236,12 +236,24 @@ async function ekranRandevuPersonel() {
   ureticiAra($('#ara'), u => { secili = u; $('#secili').innerHTML = `<div class="secilen-uretici">Seçilen üretici: <b>${esc(u.ad_soyad)}</b> <span class="soluk">${esc(u.uretici_no)}</span></div>`; });
   $('#tarih').onchange = yukle; yukle();
 }
+/* Üretici bilgilerini güncelle (ad, telefon, köy). TC değiştirilemez; her değişiklik denetim izine yazılır. */
+async function bilgiGuncelle(u) {
+  const v = await pencere('Bilgileri güncelle', [{ ad: 'ad_soyad', etiket: 'Ad soyad', deger: u.ad_soyad },
+    { ad: 'telefon', etiket: 'Telefon', rakam: 11, yer: '05XXXXXXXXX', desen: '05[0-9]{9}', desenMesaj: 'Telefon 05 ile başlayan 11 haneli olmalı.', deger: u.telefon },
+    { ad: 'koy_adres', etiket: 'Köy / adres (isteğe bağlı)', zorunlu: false, deger: u.koy_adres },
+    { tip: 'bilgi', etiket: `TC kimlik no (${u.tc_kimlik_no || '—'}) değiştirilemez.` }]);
+  if (!v) return null;
+  const degisen = Object.fromEntries(Object.entries(v).filter(([k, d]) => d !== (u[k] || '')));  // yalnızca değişen alanlar gönderilir
+  if (!Object.keys(degisen).length) { bildir('Değişiklik yok.'); return null; }
+  return guvenli(() => api('PATCH', `/ureticiler/${u.id}`, { ...degisen, surum: u.surum }), 'Bilgiler güncellendi.');
+}
 async function ekranUreticiHesap() {
   ciz(`<h2>Üretici hesapları</h2><p class="soluk">Hesabı yalnızca üreticinin kimliğine bakarak, yüz yüze açın. Kullanıcı adı üretici numarasıdır.</p>
     <div class="iki"><div class="kart"><div id="ara"></div></div><div id="detay"></div></div>`);
-  ureticiAra($('#ara'), u => {
-    $('#detay').innerHTML = `<div class="kart"><h3>${esc(u.ad_soyad)}</h3><div class="buyuk-sayi">${esc(u.uretici_no)}</div><p class="soluk">Bu numarayı ve geçici şifreyi üreticiye kâğıtta verin.</p>
-      <div class="satir"><button class="btn" id="hesap">Hesap aç</button><button class="btn ikincil" id="sifre">Geçici şifre ver</button></div></div>`;
+  ureticiAra($('#ara'), function goster(u) {
+    $('#detay').innerHTML = `<div class="kart"><h3>${esc(u.ad_soyad)}</h3><div class="buyuk-sayi">${esc(u.uretici_no)}</div><p class="soluk">${esc(u.telefon)}${u.koy_adres ? ' · ' + esc(u.koy_adres) : ''}</p><p class="soluk">Bu numarayı ve geçici şifreyi üreticiye kâğıtta verin.</p>
+      <div class="satir"><button class="btn" id="hesap">Hesap aç</button><button class="btn ikincil" id="sifre">Geçici şifre ver</button><button class="btn ikincil" id="bilgi">Bilgileri güncelle</button></div></div>`;
+    $('#bilgi').onclick = async () => { const r = await bilgiGuncelle(u); if (r) goster(r); };
     const sor = () => pencere('Geçici şifre', [{ ad: 'gecici_sifre', etiket: 'Geçici şifre (en az 8 karakter)' }]);
     $('#hesap').onclick = async () => { const v = await sor(); if (v) await guvenli(() => api('POST', `/ureticiler/${u.id}/hesap`, v), `Hesap açıldı: ${u.uretici_no}`); };
     $('#sifre').onclick = async () => { const v = await sor(); if (v) await guvenli(() => api('POST', `/ureticiler/${u.id}/gecici-sifre`, v), 'Geçici şifre verildi.'); };
@@ -458,7 +470,8 @@ async function ekranUreticiYonet() {
   const goster = u => {
     $('#detay').innerHTML = `<div class="kart"><h3>${esc(u.ad_soyad)}</h3><div class="soluk">${esc(u.uretici_no)} · TC ${esc(u.tc_kimlik_no)} · ${esc(u.telefon)}</div>
       <div style="margin:10px 0">${u.aktif ? '<span class="etiket yesil">Aktif</span>' : '<span class="etiket kirmizi">Pasif</span>'}</div>
-      <div class="satir"><button class="btn ${u.aktif ? 'tehlike' : ''}" id="durum">${u.aktif ? 'Pasifleştir' : 'Aktifleştir'}</button><button class="btn ikincil" id="sifre">Geçici şifre ver</button></div></div>`;
+      <div class="satir"><button class="btn ${u.aktif ? 'tehlike' : ''}" id="durum">${u.aktif ? 'Pasifleştir' : 'Aktifleştir'}</button><button class="btn ikincil" id="sifre">Geçici şifre ver</button><button class="btn ikincil" id="bilgi">Bilgileri güncelle</button></div></div>`;
+    $('#bilgi').onclick = async () => { const r = await bilgiGuncelle(u); if (r) goster(r); };
     $('#durum').onclick = async () => { const r = await guvenli(() => api('POST', `/ureticiler/${u.id}/${u.aktif ? 'pasiflestir' : 'aktiflestir'}`), 'Güncellendi.'); if (r) goster(r); };
     $('#sifre').onclick = async () => { const v = await pencere('Geçici şifre', [{ ad: 'gecici_sifre', etiket: 'Geçici şifre (en az 8 karakter)' }]); if (v) guvenli(() => api('POST', `/ureticiler/${u.id}/gecici-sifre`, v), 'Geçici şifre verildi.'); };
   };
