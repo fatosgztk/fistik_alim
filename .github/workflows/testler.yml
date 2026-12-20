@@ -1,0 +1,42 @@
+# Sürekli doğrulama hattı (Hafta 12): her değişiklikte bütün testler kendiliğinden çalışır.
+name: Testler
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  testler:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Paketleri kur
+        run: pip install -r requirements.txt
+      - name: Testleri çalıştır (beklenen 121 passed, 2 skipped)
+        run: pytest -o addopts="" -q
+
+  # Kalite kapısı: değişiklik isteğinde (pull request) test dosyaları değiştiyse,
+  # bir insan "testler-onaylandi" etiketini eklemeden birleştirme yeşil olmaz.
+  test-dosyasi-kapisi:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Test dosyaları değişti mi?
+        env:
+          ETIKETLER: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+          TABAN: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if git diff --name-only "$TABAN" HEAD | grep -q '^tests/'; then
+            case ",$ETIKETLER," in
+              *,testler-onaylandi,*) echo "Test değişikliği insan tarafından onaylandı." ;;
+              *) echo "Test dosyaları değişti; bir insan 'testler-onaylandi' etiketini eklemeli."; exit 1 ;;
+            esac
+          else
+            echo "Test dosyası değişmedi."
+          fi

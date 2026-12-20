@@ -75,6 +75,8 @@ pytest
 
 Beklenen sonuç: 121 passed, 2 skipped (KK-83 performans ve KK-84 kullanılabilirlik elle ölçülür). Testlerde saat sabitlenir; kantar ve analiz cihazı portlarına sabit değer döndüren test cihazları bağlanır, böylece testler her çalıştırmada aynı sonucu verir.
 
+GitHub'a her gönderimde (push) testler `.github/workflows/testler.yml` hattıyla kendiliğinden çalışır; sonuç deponun Actions sekmesinde görünür. Değişiklik isteğinde test dosyaları değiştiyse, bir insan `testler-onaylandi` etiketini eklemeden hat yeşil olmaz.
+
 ## Klasörler
 
 - `fistik/`: proje ayarları ve adresler
