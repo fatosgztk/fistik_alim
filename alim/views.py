@@ -334,12 +334,18 @@ def mesai_haftalik(request):
     return Response({"durum": "tamam"})
 
 
-@api_view(["PUT"])
+@api_view(["GET", "PUT"])
 def mesai_istisna(request, tarih):
-    gerek(request, "yonetici")
+    gerek(request, *(PERSONEL + ("uretici",)) if request.method == "GET" else ("yonetici",))
     t = parse_date(tarih)
     if not t:
         raise Hata("GECERSIZ_ALAN", 400, "Tarih YYYY-AA-GG olmalıdır.", "tarih")
+    if request.method == "GET":  # o günün geçerli mal kabul saatleri: önce tek gün istisnası, yoksa haftalık (B-57)
+        kaynak = "istisna" if MesaiIstisna.objects.filter(tarih=t).exists() else "haftalik"
+        a = mesai_araligi(t)
+        out = {"tarih": t.isoformat(), "kaynak": kaynak}
+        out.update({"kapali": True} if not a else {"acilis": a[0].strftime("%H:%M"), "kapanis": a[1].strftime("%H:%M")})
+        return Response(out)
     m, _ = MesaiIstisna.objects.get_or_create(tarih=t)
     mesai_kaydi(m, request.data, "istisna")
     iz(request.user, "ayar", None, "mesai_istisna", tarih, None, request.data)

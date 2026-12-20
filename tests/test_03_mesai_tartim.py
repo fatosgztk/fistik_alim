@@ -28,8 +28,11 @@ def test_kk16_acilmis_teslimat_mesaiden_sonra_tamamlanir(hazir):
 
 def test_kk17_kapali_gunde_teslimat_ve_randevu_yok(hazir):
     uid = hazir.uretici()
+    assert hazir.k["kantarci"].get(f"{API}/mesai/istisna/{BUGUN}").json()["kaynak"] == "haftalik"
     r = hazir.k["yonetici"].put(f"{API}/mesai/istisna/{BUGUN}", {"kapali": True}, format="json")
     assert r.status_code == 200
+    g = hazir.k["kantarci"].get(f"{API}/mesai/istisna/{BUGUN}").json()  # ekranlar da istisnayı görür
+    assert g["kaynak"] == "istisna" and g["kapali"] is True
     assert hata(hazir.teslimat_ac(uid)) == "MESAI_DISI"
     r = hazir.k["kantarci"].post(f"{API}/randevular", {"uretici_id": uid, "baslangic": f"{BUGUN}T10:00:00+03:00"},
                                  format="json")

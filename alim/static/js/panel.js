@@ -84,8 +84,7 @@ function ekstreHtml(e) {
     ${e.hareketler.slice().reverse().map(h => `<tr><td>${saatYaz(h.zaman)}</td><td>${AD[h.tur] || h.tur}</td><td>${tl(h.tutar)}</td><td class="soluk">${esc(h.aciklama)}</td></tr>`).join('') || '<tr><td colspan="4" class="bos">Hareket yok.</td></tr>'}</table></div>`;
 }
 async function dilimSecici(kap, tarih, secince) {
-  const m = await guvenli(() => api('GET', '/mesai/haftalik'));
-  const g = m && m[GUNLER[haftaGunu(tarih)]];
+  const g = await guvenli(() => api('GET', '/mesai/istisna/' + tarih));  // o günün geçerli saatleri: tek gün istisnası, yoksa haftalık
   if (!g || g.kapali) { kap.innerHTML = '<div class="bos">Bu gün mal kabulü yok.</div>'; return; }
   const [ah, am] = g.acilis.split(':').map(Number), [kh, km] = g.kapanis.split(':').map(Number);
   const dilimler = [];
