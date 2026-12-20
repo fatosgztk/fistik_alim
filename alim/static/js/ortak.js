@@ -37,14 +37,18 @@ function pencere(baslik, alanlar, onayYazisi = 'Kaydet') {
   return new Promise(coz => {
     const p = document.createElement('div');
     p.className = 'perde';
-    p.innerHTML = `<form class="pencere"><h3>${esc(baslik)}</h3>${alanlar.map(a => a.tip === 'secim'
+    // autocomplete: tarayıcı kayıtlı hesabı bu pencerelere kendiliğinden doldurmasın.
+    // tip 'onay' tek bir onay kutusudur; rakam: n yalnızca rakam ve en fazla n hane kabul eder; yer silik örnektir.
+    p.innerHTML = `<form class="pencere" autocomplete="off"><h3>${esc(baslik)}</h3>${alanlar.map(a => a.tip === 'secim'
       ? `<label>${esc(a.etiket)}</label><select name="${a.ad}">${a.secenekler.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('')}</select>`
-      : `<label>${esc(a.etiket)}</label><input name="${a.ad}" type="${a.tip || 'text'}" value="${esc(a.deger || '')}" ${a.ondalik != null ? `inputmode="decimal" data-ondalik="${a.ondalik}"${a.maks != null ? ` data-maks="${a.maks}"` : ''}` : ''} ${a.zorunlu === false ? '' : 'required'}>`).join('')}
+      : a.tip === 'onay'
+      ? `<label class="onay-kutusu"><input type="checkbox" name="${a.ad}" ${a.zorunlu === false ? '' : 'required'}> ${esc(a.etiket)}</label>`
+      : `<label>${esc(a.etiket)}</label><input name="${a.ad}" type="${a.tip || 'text'}" value="${esc(a.deger || '')}" autocomplete="${a.tip === 'password' ? 'new-password' : 'off'}"${a.yer ? ` placeholder="${esc(a.yer)}"` : ''} ${a.rakam ? `inputmode="numeric" maxlength="${a.rakam}" data-rakam="${a.rakam}"` : ''} ${a.ondalik != null ? `inputmode="decimal" data-ondalik="${a.ondalik}"${a.maks != null ? ` data-maks="${a.maks}"` : ''}` : ''} ${a.zorunlu === false ? '' : 'required'}>`).join('')}
       <div class="satir" style="margin-top:20px;justify-content:flex-end"><button type="button" class="btn ikincil">Vazgeç</button><button class="btn">${esc(onayYazisi)}</button></div></form>`;
     document.body.appendChild(p);
     const f = p.querySelector('form');
     f.querySelector('.ikincil').onclick = () => { p.remove(); coz(null); };
-    f.onsubmit = e => { e.preventDefault(); const v = {}; alanlar.forEach(a => v[a.ad] = f.elements[a.ad].value.trim()); p.remove(); coz(v); };
+    f.onsubmit = e => { e.preventDefault(); const v = {}; alanlar.forEach(a => v[a.ad] = a.tip === 'onay' ? (f.elements[a.ad].checked ? 'evet' : '') : f.elements[a.ad].value.trim()); p.remove(); coz(v); };
     const ilk = f.querySelector('input,select'); if (ilk) ilk.focus();
   });
 }
@@ -77,4 +81,6 @@ function sayiDuzenle(el) {
   el.dataset.onceki = el.value;
 }
 document.addEventListener('input', e => { if (e.target.matches && e.target.matches('input[data-ondalik]')) sayiDuzenle(e.target); }, true);
+/* TC ve telefon kutuları: yalnızca rakam, en fazla data-rakam hane. Sunucu TC'yi ayrıca denetler. */
+document.addEventListener('input', e => { const el = e.target; if (el.matches && el.matches('input[data-rakam]')) { const t = el.value.replace(/\D/g, '').slice(0, +el.dataset.rakam); if (t !== el.value) el.value = t; } }, true);
 document.addEventListener('focusin', e => { if (e.target.matches && e.target.matches('input[data-ondalik]')) e.target.dataset.onceki = e.target.value; });

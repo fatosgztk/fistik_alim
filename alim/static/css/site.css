@@ -111,3 +111,13 @@ th{color:var(--soluk);font-weight:700;font-size:.8rem;text-transform:uppercase;l
 @media (max-width:860px){.duzen{grid-template-columns:1fr}aside.yan{border-right:0}aside.yan canvas{display:none}nav.menu{display:flex;overflow-x:auto;border-bottom:1px solid var(--kabuk)}
   nav.menu button{white-space:nowrap;width:auto}.iki{grid-template-columns:1fr}main{padding:18px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* İşaret kutuları sitenin yeşilinde; penceredeki tek onay kutusu */
+input[type=checkbox]{accent-color:var(--fistik-koyu)}
+.onay-kutusu{display:flex;gap:10px;align-items:flex-start;font-weight:600;margin-top:14px;cursor:pointer}
+.onay-kutusu input{width:auto;margin-top:4px}
+/* Denetim izi: uzun değerin ayrıntısı */
+.denetim-detay td{background:var(--krem);font-family:inherit}
+.denetim-detay ul{margin:0;padding-left:18px}
+.denetim-detay li{margin:2px 0}
+.secilen-uretici{margin-top:10px;padding:10px 14px;border-left:4px solid var(--fistik-koyu);background:var(--krem);border-radius:10px}

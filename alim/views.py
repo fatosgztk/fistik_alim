@@ -126,6 +126,10 @@ def kullanici(request, pk):
         rol_dogrula(d["rol"])
     surum_kontrol(u.profil, d)
     p = u.profil
+    # KK-114: Kimse kendi hesabını kapatamaz ya da kendi rolünü değiştiremez. Hesapları yalnızca aktif bir yönetici
+    # kapatabildiği için bu kural, sistemde her zaman en az bir aktif yönetici kalmasını da sağlar.
+    if u == request.user and ((d.get("aktif") is False and u.is_active) or ("rol" in d and d["rol"] != p.rol)):
+        raise Hata("KENDI_HESABI", 409, "Kendi hesabınızı kapatamaz ya da rolünüzü değiştiremezsiniz.")
     if "rol" in d and d["rol"] != p.rol:
         iz(request.user, "kullanici", u.id, "guncellendi", "rol", p.rol, d["rol"])
         p.rol = d["rol"]
@@ -559,6 +563,8 @@ def uretici_pasiflestir(request, pk):
     u.aktif = False
     u.surum += 1
     u.save()
+    # Pasif üreticinin açık oturumu da hemen düşer (KK-115).
+    Token.objects.filter(user__profil__uretici=u).delete()
     iz(request.user, "uretici", u.id, "pasiflestirildi", "aktif", True, False)
     return Response(uretici_json(u, request))
 

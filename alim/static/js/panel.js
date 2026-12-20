@@ -17,19 +17,21 @@ async function guvenli(is, basari) { try { const r = await is(); if (basari) bil
 function yenileHer(sn, fn) { clearInterval(ZAMANLAYICI); ZAMANLAYICI = setInterval(fn, sn * 1000); }
 
 /* ---------- ortak parçalar ---------- */
-function ureticiAra(kap, secince, yer = 'TC, üretici no ya da ad ile ara') {
+function ureticiAra(kap, secince, yer = 'TC, üretici no ya da ad ile ara', listele = false) {
   kap.innerHTML = `<input placeholder="${yer}"><div class="sonuclar"></div>`;
   const inp = $('input', kap), son = $('.sonuclar', kap); let z;
   inp.oninput = () => {
     clearTimeout(z);
     z = setTimeout(async () => {
       const q = inp.value.trim();
-      if (q.length < 2) { son.innerHTML = ''; return; }
-      const l = await guvenli(() => api('GET', '/ureticiler?ara=' + encodeURIComponent(q))) || [];
+      if (q.length < 2 && !listele) { son.innerHTML = ''; return; }
+      // listele: kutu boşken kayıtlı üreticilerin ilk 20'si gösterilir (yalnızca yöneticinin Üreticiler ekranı)
+      const l = await guvenli(() => api('GET', '/ureticiler' + (q.length < 2 ? '' : '?ara=' + encodeURIComponent(q)))) || [];
       son.innerHTML = l.length ? l.map((u, i) => `<div class="liste-ogesi" data-i="${i}"><div><b>${esc(u.ad_soyad)}</b><div class="soluk">${esc(u.uretici_no)}${u.tc_kimlik_no ? ' · ' + esc(u.tc_kimlik_no) : ''}</div></div>${u.aktif ? '' : '<span class="etiket kirmizi">Pasif</span>'}</div>`).join('') : '<div class="bos">Sonuç yok.</div>';
       $$('.liste-ogesi', son).forEach(el => el.onclick = () => { $$('.liste-ogesi', son).forEach(x => x.classList.remove('secili')); el.classList.add('secili'); secince(l[+el.dataset.i]); });
     }, 250);
   };
+  if (listele) inp.oninput();
   inp.focus();
 }
 async function ureticiNoCoz(no) {
@@ -159,8 +161,8 @@ async function ekranYeniTeslimat() {
   kipiAyarla(await kantarKipi());
   $('#kendisi').onchange = e => $('#getiren').classList.toggle('gizli', e.target.checked);
   $('#yeniUretici').onclick = async () => {
-    const v = await pencere('Yeni üretici kaydı', [{ ad: 'ad_soyad', etiket: 'Ad soyad' }, { ad: 'tc', etiket: 'TC kimlik no' }, { ad: 'telefon', etiket: 'Telefon' },
-    { ad: 'koy', etiket: 'Köy / adres (isteğe bağlı)', zorunlu: false }, { ad: 'kvkk', etiket: 'KVKK aydınlatması yapıldı mı?', tip: 'secim', secenekler: [['', 'Seçin'], ['evet', 'Evet, aydınlatma metni gösterildi']] }]);
+    const v = await pencere('Yeni üretici kaydı', [{ ad: 'ad_soyad', etiket: 'Ad soyad' }, { ad: 'tc', etiket: 'TC kimlik no', rakam: 11, yer: '11 haneli' }, { ad: 'telefon', etiket: 'Telefon', rakam: 11, yer: '05XXXXXXXXX' },
+    { ad: 'koy', etiket: 'Köy / adres (isteğe bağlı)', zorunlu: false }, { ad: 'kvkk', etiket: 'Üreticiye KVKK aydınlatma metni anlatıldı', tip: 'onay' }]);
     if (!v) return;
     const u = await guvenli(() => api('POST', '/ureticiler', { ad_soyad: v.ad_soyad, tc_kimlik_no: v.tc, telefon: v.telefon, koy_adres: v.koy, kvkk_aydinlatma: v.kvkk === 'evet' }), 'Üretici kaydedildi.');
     if (u) sec(u);
@@ -231,7 +233,7 @@ async function ekranRandevuPersonel() {
     $$('#liste button').forEach(b => b.onclick = async () => { await guvenli(() => api('POST', `/randevular/${b.dataset.id}/iptal`), 'Randevu iptal edildi.'); yukle(); });
     dilimSecici($('#dilim'), t, async (bas, s) => { if (!secili) return bildir('Önce üreticiyi seçin.', true); await guvenli(() => api('POST', '/randevular', { uretici_id: secili.id, baslangic: bas }), `${s} randevusu verildi.`); yukle(); });
   };
-  ureticiAra($('#ara'), u => { secili = u; $('#secili').innerHTML = `<div class="liste-ogesi secili"><b>${esc(u.ad_soyad)}</b></div>`; });
+  ureticiAra($('#ara'), u => { secili = u; $('#secili').innerHTML = `<div class="secilen-uretici">Seçilen üretici: <b>${esc(u.ad_soyad)}</b> <span class="soluk">${esc(u.uretici_no)}</span></div>`; });
   $('#tarih').onchange = yukle; yukle();
 }
 async function ekranUreticiHesap() {
@@ -348,6 +350,8 @@ async function ekranOdenmemis() {
     $('.btn:not(.secim button)', k).onclick = async () => {
       const sec = $$('input:checked', k);
       if (!sec.length) return bildir('En az bir kalem seçin.', true);
+      const toplam = sec.reduce((a, i) => a + Number(i.dataset.t), 0);
+      if (!await onayla(`${$('h3', k).textContent} için ${sec.length} kalem, ${tl(toplam)} ${yontem === 'nakit' ? 'nakit' : 'havale'} ödeme kaydedilecek. Onaylıyor musunuz?`)) return;
       const r = await guvenli(() => api('POST', '/odemeler', { teslimat_idleri: sec.filter(i => i.dataset.tur === 'TESLIMAT').map(i => +i.dataset.id), fark_idleri: sec.filter(i => i.dataset.tur === 'FARK').map(i => +i.dataset.id), yontem }));
       if (r) { bildir(`${tl(r.tutar)} ödendi.`); ekranOdenmemis(); }
     };
@@ -445,7 +449,7 @@ async function ekranAyarlar() {
 async function ekranKullanicilar() {
   ciz(`<div class="satir ara"><h2>Kullanıcılar</h2><button class="btn" id="yeni">+ Personel ekle</button></div><div class="kart tablo-kap" id="liste"></div>`);
   const l = await guvenli(() => api('GET', '/kullanicilar')) || [];
-  $('#liste').innerHTML = `<table><tr><th>Kullanıcı</th><th>Rol</th><th>Durum</th><th></th></tr>${l.map(u => `<tr><td><b>${esc(u.kullanici_adi)}</b></td><td>${ROL_ADI[u.rol]}</td><td>${u.aktif ? '<span class="etiket yesil">Aktif</span>' : '<span class="etiket kirmizi">Kapalı</span>'}</td><td>${u.rol === 'uretici' ? '' : `<button class="btn ikincil kucuk" data-id="${u.id}">${u.aktif ? 'Hesabı kapat' : 'Hesabı aç'}</button>`}</td></tr>`).join('')}</table>`;
+  $('#liste').innerHTML = `<table><tr><th>Kullanıcı</th><th>Rol</th><th>Durum</th><th></th></tr>${l.map(u => `<tr><td><b>${esc(u.kullanici_adi)}</b></td><td>${ROL_ADI[u.rol]}</td><td>${u.aktif ? '<span class="etiket yesil">Aktif</span>' : '<span class="etiket kirmizi">Kapalı</span>'}</td><td>${u.rol === 'uretici' ? '' : u.kullanici_adi === BEN.kullanici_adi ? '<span class="soluk">(siz)</span>' : `<button class="btn ikincil kucuk" data-id="${u.id}">${u.aktif ? 'Hesabı kapat' : 'Hesabı aç'}</button>`}</td></tr>`).join('')}</table>`;
   $$('#liste button').forEach(b => b.onclick = async () => { const u = l.find(x => x.id == b.dataset.id); if (await guvenli(() => api('PATCH', '/kullanicilar/' + u.id, { aktif: !u.aktif, surum: u.surum }), 'Güncellendi.')) ekranKullanicilar(); });
   $('#yeni').onclick = async () => { const v = await pencere('Personel ekle', [{ ad: 'kullanici_adi', etiket: 'Kullanıcı adı' }, { ad: 'sifre', etiket: 'Şifre (en az 8 karakter)', tip: 'password' }, { ad: 'rol', etiket: 'Rol', tip: 'secim', secenekler: [['kantarci', 'Kantarcı'], ['kalite_kontrolcu', 'Kalite kontrolcü'], ['muhasebe', 'Muhasebe'], ['yonetici', 'Yönetici']] }]); if (v && await guvenli(() => api('POST', '/kullanicilar', v), 'Personel eklendi.')) ekranKullanicilar(); };
 }
@@ -458,7 +462,7 @@ async function ekranUreticiYonet() {
     $('#durum').onclick = async () => { const r = await guvenli(() => api('POST', `/ureticiler/${u.id}/${u.aktif ? 'pasiflestir' : 'aktiflestir'}`), 'Güncellendi.'); if (r) goster(r); };
     $('#sifre').onclick = async () => { const v = await pencere('Geçici şifre', [{ ad: 'gecici_sifre', etiket: 'Geçici şifre (en az 8 karakter)' }]); if (v) guvenli(() => api('POST', `/ureticiler/${u.id}/gecici-sifre`, v), 'Geçici şifre verildi.'); };
   };
-  ureticiAra($('#ara'), goster);
+  ureticiAra($('#ara'), goster, 'TC, üretici no ya da ad ile ara', true);
 }
 async function ekranStok() {
   ciz(`<h2>Depo stoku</h2><div class="iki"><div class="kart"><div id="mevcut"></div><h3 style="margin-top:18px">Hareketler</h3><div id="hareket" class="tablo-kap"></div></div>
@@ -470,25 +474,59 @@ async function ekranStok() {
   $('#hareket').innerHTML = `<table><tr><th>Tarih</th><th>Kalem</th><th>Miktar</th><th>Neden</th></tr>${r.hareketler.slice(-50).reverse().map(h => `<tr><td>${saatYaz(h.zaman)}</td><td>${TUR[h.tur]} ${h.sinif}</td><td>${kg(h.miktar_kg)}</td><td>${esc(STOK_NEDEN[h.neden] || h.neden)}${h.satis_id ? ' #' + h.satis_id : ''}</td></tr>`).join('')}</table>`;
   $('#cik').onclick = async () => { if (await guvenli(() => api('POST', '/stok/cikis', { tur: $('#tur').value, sinif: $('#sinif').value, miktar_kg: $('#miktar').value.replace(',', '.'), neden: $('#neden').value }), 'Çıkış kaydedildi.')) ekranStok(); };
 }
+// Oturum boyunca hatırlanan seçimler: sayfa değişince kaybolmaz, çıkışta ya da sayfa yenilenince sıfırlanır.
+const SECIM = { raporB: null, raporS: null, denetimNesne: '', denetimId: '' };
+function tarihYaz(t) { return t ? new Date(t + 'T12:00:00').toLocaleDateString('tr-TR', { dateStyle: 'short' }) : '—'; }
 async function ekranRaporlar() {
   const bugun = bugunTR();
-  ciz(`<h2>Günlük alım raporu</h2><div class="kart"><div class="satir"><label style="margin:0">Başlangıç</label><input type="date" id="b" value="${bugun}" style="width:auto"><label style="margin:0">Bitiş</label><input type="date" id="s" value="${bugun}" style="width:auto"><button class="btn kucuk" id="getir">Göster</button><button class="btn ikincil kucuk" onclick="window.print()">Yazdır</button></div><div id="tablo" class="tablo-kap" style="margin-top:14px"></div></div>`);
+  ciz(`<h2>Günlük alım raporu</h2><div class="kart"><div class="satir"><label style="margin:0">Başlangıç</label><input type="date" id="b" value="${SECIM.raporB || bugun}" style="width:auto"><label style="margin:0">Bitiş</label><input type="date" id="s" value="${SECIM.raporS || bugun}" style="width:auto"><button class="btn kucuk" id="getir">Göster</button><button class="btn ikincil kucuk" onclick="window.print()">Yazdır</button></div><div id="tablo" class="tablo-kap" style="margin-top:14px"></div></div>`);
   const getir = async () => {
+    SECIM.raporB = $('#b').value; SECIM.raporS = $('#s').value;
     const l = await guvenli(() => api('GET', `/raporlar/gunluk-alim?baslangic=${$('#b').value}&bitis=${$('#s').value}`)) || [];
     const top = l.filter(x => ['KABUL_EDILDI', 'ODENDI'].includes(x.durum));
-    $('#tablo').innerHTML = `<table><tr><th>#</th><th>Tarih</th><th>Üretici</th><th>Tür</th><th>Sınıf</th><th>Net</th><th>Tutar</th><th>Durum</th></tr>${l.map(x => `<tr><td>${x.id}</td><td>${x.tarih}</td><td>${esc(x.uretici)}</td><td>${TUR[x.tur]}</td><td>${sinifYaz(x.sinif)}</td><td>${kg(x.net_kg)}</td><td>${tl(x.teslimat_tutari)}</td><td>${etiket(x.durum)}</td></tr>`).join('')}
+    $('#tablo').innerHTML = `<table><tr><th>#</th><th>Tarih</th><th>Üretici</th><th>Tür</th><th>Sınıf</th><th>Net</th><th>Tutar (kesinti öncesi)</th><th>Durum</th></tr>${l.map(x => `<tr><td><a href="#" class="tgecmis" data-id="${x.id}" title="Bu teslimatın denetim izi">#${x.id}</a></td><td>${tarihYaz(x.tarih)}</td><td>${esc(x.uretici)}</td><td>${TUR[x.tur]}</td><td>${sinifYaz(x.sinif)}</td><td>${kg(x.net_kg)}</td><td>${tl(x.teslimat_tutari)}</td><td>${etiket(x.durum)}</td></tr>`).join('')}
       <tr><td colspan="5"><b>Alınan toplam</b></td><td><b>${kg(top.reduce((a, x) => a + Number(x.net_kg), 0))}</b></td><td><b>${tl(top.reduce((a, x) => a + Number(x.teslimat_tutari || 0), 0))}</b></td><td></td></tr></table>`;
   };
+  // Teslimat numarasına tıklayınca Denetim izi o teslimatla açılır.
+  $('#tablo').addEventListener('click', e => { const a = e.target.closest('.tgecmis'); if (!a) return; e.preventDefault();
+    SECIM.denetimNesne = 'teslimat'; SECIM.denetimId = a.dataset.id; menuSec(EKRANLAR.yonetici.findIndex(x => x[2] === ekranDenetim)); });
   $('#getir').onclick = getir; getir();
 }
 async function ekranDenetim() {
   ciz(`<h2>Denetim izi</h2><div class="kart"><div class="satir"><select id="nesne" style="width:auto"><option value="">Hepsi</option><option value="teslimat">Teslimat</option><option value="uretici">Üretici</option><option value="odeme">Ödeme</option><option value="fiyat">Fiyat</option><option value="talep">Talep</option><option value="kullanici">Kullanıcı</option></select><input id="nid" placeholder="Kayıt no" style="width:140px"><button class="btn kucuk" id="getir">Göster</button></div><div id="tablo" class="tablo-kap" style="margin-top:14px"></div></div>`);
+  $('#nesne').value = SECIM.denetimNesne; $('#nid').value = SECIM.denetimId;
   const getir = async () => {
+    SECIM.denetimNesne = $('#nesne').value; SECIM.denetimId = $('#nid').value;
     const q = new URLSearchParams(); if ($('#nesne').value) q.set('nesne', $('#nesne').value); if ($('#nid').value) q.set('id', $('#nid').value);
     const l = (await guvenli(() => api('GET', '/denetim-izi?' + q)) || []).slice(-200).reverse();
-    $('#tablo').innerHTML = `<table><tr><th>Zaman</th><th>Kim</th><th>Kayıt</th><th>İşlem</th><th>Alan</th><th>Eski → Yeni</th><th>Neden</th></tr>${l.map(k => `<tr><td>${saatYaz(k.zaman)}</td><td>${esc(k.kullanici)}</td><td>${esc(k.nesne)} #${k.nesne_id ?? ''}</td><td>${esc(k.islem)}</td><td>${esc(k.alan)}</td><td class="soluk">${esc(k.eski ?? '—')} → ${esc(k.yeni ?? '—')}</td><td class="soluk">${esc(k.neden)}</td></tr>`).join('')}</table>`;
+    $('#tablo').innerHTML = `<table><tr><th>Zaman</th><th>Kim</th><th>Kayıt</th><th>İşlem</th><th>Alan</th><th>Eski → Yeni</th><th>Neden</th></tr>${l.map((k, i) => {
+      const uzun = denetimUzun(k.eski) || denetimUzun(k.yeni);
+      const deger = uzun ? `${esc(DENETIM_OZET[k.islem] || (k.alan || k.islem) + ' güncellendi')} <button class="btn ikincil kucuk detay" data-i="${i}">Detay</button>`
+        : `${esc(denetimDeger(k.eski))} → ${esc(denetimDeger(k.yeni))}`;
+      return `<tr><td>${saatYaz(k.zaman)}</td><td>${esc(k.kullanici)}</td><td>${esc(k.nesne)}${k.nesne_id != null ? ' #' + k.nesne_id : ''}</td><td>${esc(k.islem)}</td><td>${esc(k.alan)}</td><td>${deger}</td><td class="soluk">${esc(k.neden)}</td></tr>`
+        + (uzun ? `<tr class="denetim-detay gizli" id="detay${i}"><td colspan="7"><b>Eski:</b> ${denetimAyrinti(k.eski)}<b>Yeni:</b> ${denetimAyrinti(k.yeni)}</td></tr>` : '');
+    }).join('')}</table>`;
+    $$('#tablo .detay').forEach(b => b.onclick = () => { const d = $('#detay' + b.dataset.i); d.classList.toggle('gizli'); b.textContent = d.classList.contains('gizli') ? 'Detay' : 'Kapat'; });
   };
   $('#getir').onclick = getir; getir();
+}
+/* Denetim izi gösterimi (9. madde): durum kodları Türkçe, uzun ayar değerleri özet + Detay ile. */
+const DENETIM_OZET = { kalite_esikleri: 'Kalite eşikleri güncellendi', mesai_haftalik: 'Haftalık mal kabul saatleri güncellendi', mesai_istisna: 'Tek gün istisnası kaydedildi' };
+const DURUM_ADI = { ...Object.fromEntries(Object.entries(DURUM).map(([k, v]) => [k, v[0]])), ...Object.fromEntries(Object.entries(R_DURUM).map(([k, v]) => [k, v[0]])), GECERLI: 'Geçerli', BEKLIYOR: 'Bekliyor', ONAYLANDI: 'Onaylandı', REDDEDILDI: 'Reddedildi', ISKARTA: 'Iskarta' };
+function denetimDeger(v) { return v == null || v === '' ? '—' : (DURUM_ADI[v] || v); }
+function denetimUzun(v) { return typeof v === 'string' && (v.length > 60 || /^[{\[]/.test(v.trim())); }
+function denetimAyrinti(v) {
+  if (v == null || v === '') return '<div>—</div>';
+  let o; try { o = JSON.parse(String(v).replace(/'/g, '"').replace(/\bNone\b/g, 'null').replace(/\bTrue\b/g, 'true').replace(/\bFalse\b/g, 'false')); } catch { return `<div>${esc(v)}</div>`; }
+  if (typeof o !== 'object' || o === null) return `<div>${esc(String(o))}</div>`;
+  const satirlar = [];
+  const gez = (x, yol) => {
+    const ilkel = Object.entries(x).filter(([, d]) => typeof d !== 'object' || d === null);
+    if (ilkel.length) satirlar.push(`<li>${yol.length ? `<b>${esc(yol.join(' · '))}:</b> ` : ''}${ilkel.map(([a, d]) => `${esc(a.replace(/_/g, ' '))} ${esc(d ?? '—')}`).join(', ')}</li>`);
+    Object.entries(x).filter(([, d]) => typeof d === 'object' && d !== null).forEach(([a, d]) => gez(d, [...yol, a]));
+  };
+  gez(o, []);
+  return `<ul>${satirlar.join('')}</ul>`;
 }
 
 /* =================== KOMİSYONCU SATIŞI (B-59–B-61) =================== */
@@ -513,7 +551,9 @@ async function ekranSatis() {
   const aliciYukle = async () => {
     alicilar = await guvenli(() => api('GET', '/alicilar')) || [];
     const aktif = alicilar.filter(a => a.aktif);
-    $('#alici').innerHTML = aktif.length ? aktif.map(a => `<option value="${a.id}">${esc(a.ad)} · ${esc(a.sehir)}</option>`).join('') : '<option value="">Önce komisyoncu kaydı açın</option>';
+    const onceki = $('#alici').value;
+    $('#alici').innerHTML = aktif.length ? '<option value="">Komisyoncu seçin</option>' + aktif.map(a => `<option value="${a.id}">${esc(a.ad)} · ${esc(a.sehir)}</option>`).join('') : '<option value="">Önce komisyoncu kaydı açın</option>';
+    if (aktif.some(a => String(a.id) === onceki)) $('#alici').value = onceki;
     $('#alicilar').innerHTML = alicilar.length ? `<table>${alicilar.map(a => `<tr><td><b>${esc(a.ad)}</b><div class="soluk">${esc(a.sehir)} · ${esc(a.telefon)}</div></td><td>${a.aktif ? '<span class="etiket yesil">Aktif</span>' : '<span class="etiket kirmizi">Pasif</span>'}</td><td><button class="btn ikincil kucuk" data-id="${a.id}">${a.aktif ? 'Pasifleştir' : 'Aktifleştir'}</button></td></tr>`).join('')}</table>` : '<div class="bos">Komisyoncu yok.</div>';
     $$('#alicilar button').forEach(b => b.onclick = async () => { const a = alicilar.find(x => x.id == b.dataset.id); if (await guvenli(() => api('PATCH', '/alicilar/' + a.id, { aktif: !a.aktif, surum: a.surum }), 'Güncellendi.')) aliciYukle(); });
   };
@@ -521,7 +561,7 @@ async function ekranSatis() {
     const [l, st] = await Promise.all([guvenli(() => api('GET', '/satislar')), guvenli(() => api('GET', '/stok'))]);
     stok = st; stokYaz();
     const gecerli = (l || []).filter(x => x.durum === 'GECERLI');
-    $('#liste').innerHTML = (l || []).length ? `<table><tr><th>#</th><th>Komisyoncu</th><th>Kalem</th><th>Tutar</th><th></th></tr>${l.slice().reverse().map(x => `<tr><td>${x.id}</td><td>${esc(x.alici.ad)}<div class="soluk">${esc(x.alici.sehir)} · ${saatYaz(x.zaman)}</div></td><td>${TUR[x.tur]} ${x.sinif} · ${kg(x.miktar_kg)}<div class="soluk">kg ${tl(x.kg_fiyat)}</div></td><td><b>${tl(x.tutar)}</b></td><td>${x.durum === 'GECERLI' ? `<button class="btn ikincil kucuk" data-id="${x.id}">İptal</button>` : `<span class="etiket kirmizi" title="${esc(x.iptal_nedeni)}">İptal</span>`}</td></tr>`).join('')}
+    $('#liste').innerHTML = (l || []).length ? `<table><tr><th>#</th><th>Komisyoncu</th><th>Kalem</th><th>Tutar</th><th></th></tr>${l.slice().reverse().map(x => `<tr><td>${x.id}</td><td>${esc(x.alici.ad)}<div class="soluk">${esc(x.alici.sehir)} · ${saatYaz(x.zaman)}</div></td><td>${TUR[x.tur]} ${x.sinif} · ${kg(x.miktar_kg)}<div class="soluk">kg ${tl(x.kg_fiyat)}</div></td><td><b>${tl(x.tutar)}</b></td><td>${x.durum === 'GECERLI' ? `<button class="btn ikincil kucuk" data-id="${x.id}">İptal</button>` : `<span class="etiket kirmizi" title="${esc(x.iptal_nedeni)}">İptal edildi</span>`}</td></tr>`).join('')}
       <tr><td colspan="2"><b>Geçerli satışlar</b></td><td><b>${kg(gecerli.reduce((a, x) => a + Number(x.miktar_kg), 0))}</b></td><td><b>${tl(gecerli.reduce((a, x) => a + Number(x.tutar), 0))}</b></td><td></td></tr></table>` : '<div class="bos">Satış yok.</div>';
     $$('#liste button').forEach(b => b.onclick = async () => { const v = await pencere(`#${b.dataset.id} satışını iptal et (mal stoğa döner)`, [{ ad: 'neden', etiket: 'İptal nedeni' }], 'İptal et'); if (v && await guvenli(() => api('POST', `/satislar/${b.dataset.id}/iptal`, v), 'Satış iptal edildi; mal stoğa döndü.')) listeYukle(); });
   };
@@ -530,7 +570,7 @@ async function ekranSatis() {
     if (v && await guvenli(() => api('POST', '/alicilar', v), 'Komisyoncu kaydedildi.')) aliciYukle();
   };
   $('#sat').onclick = async () => {
-    if (!$('#alici').value) return bildir('Önce komisyoncu kaydı açın.', true);
+    if (!$('#alici').value) return bildir(alicilar.some(a => a.aktif) ? 'Komisyoncu seçin.' : 'Önce komisyoncu kaydı açın.', true);
     const r = await guvenli(() => api('POST', '/satislar', { alici_id: +$('#alici').value, tur: $('#tur').value, sinif: $('#sinif').value, miktar_kg: $('#miktar').value.replace(',', '.'), kg_fiyat: $('#fiyat').value.replace(',', '.') }));
     if (r) { bildir(`Satış kaydedildi: ${tl(r.tutar)}`); $('#miktar').value = $('#fiyat').value = ''; tutarYaz(); listeYukle(); }
   };

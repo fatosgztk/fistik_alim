@@ -73,7 +73,7 @@ Ağırlık, para ve oran kutularına yalnızca rakam ve tek bir virgül yazılab
 pytest
 ```
 
-Beklenen sonuç: 119 passed, 2 skipped (KK-83 performans ve KK-84 kullanılabilirlik elle ölçülür). Testlerde saat sabitlenir; kantar ve analiz cihazı portlarına sabit değer döndüren test cihazları bağlanır, böylece testler her çalıştırmada aynı sonucu verir.
+Beklenen sonuç: 121 passed, 2 skipped (KK-83 performans ve KK-84 kullanılabilirlik elle ölçülür). Testlerde saat sabitlenir; kantar ve analiz cihazı portlarına sabit değer döndüren test cihazları bağlanır, böylece testler her çalıştırmada aynı sonucu verir.
 
 ## Klasörler
 
