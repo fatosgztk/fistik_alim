@@ -152,8 +152,11 @@ async function ekranYeniTeslimat() {
       else bildir(h.message, true);
     } finally { butonlarKilit(false); }
   });
+  // Sayfa açılırken kantara bakılır: kantar kapalıysa elle giriş baştan açık gelir (B-10).
+  const kantarVarMi = async () => { try { await api('GET', '/kantar/anlik'); return true; } catch (h) { return h.kod !== 'KANTAR_YOK'; } };
+  const kantarKipi = async () => !!ta && ta.kaynak === 'simulator' && await kantarVarMi();
   const ta = await guvenli(() => api('GET', '/tartim-ayari'));
-  kipiAyarla(!!ta && ta.kaynak === 'simulator');
+  kipiAyarla(await kantarKipi());
   $('#kendisi').onchange = e => $('#getiren').classList.toggle('gizli', e.target.checked);
   $('#yeniUretici').onclick = async () => {
     const v = await pencere('Yeni üretici kaydı', [{ ad: 'ad_soyad', etiket: 'Ad soyad' }, { ad: 'tc', etiket: 'TC kimlik no' }, { ad: 'telefon', etiket: 'Telefon' },
@@ -169,7 +172,11 @@ async function ekranYeniTeslimat() {
     ['brut', 'dara'].forEach(o => { if (okuma[o]) govde[o + '_okuma_id'] = okuma[o]; else govde[o + '_kg'] = n($('#' + o).value); });
     const t = await guvenli(() => api('POST', '/teslimatlar', govde), 'Tartım kaydedildi; kalite kontrolüne gönderildi.');
     if (t) { $('#brut').value = $('#dara').value = ''; okuma.brut = okuma.dara = null; durumYaz('brut', ''); durumYaz('dara', ''); netHesap(); }
-    else if (kantarAcik && !okuma.brut) bildir('Brüt ağırlığı kantardan okuyun.', true);
+    else {
+      // Kayıt reddedildiyse kantar o arada açılmış ya da kapanmış olabilir; ekran kantarın şu anki durumuna geçer.
+      const acik = await kantarKipi(); if (acik !== kantarAcik) kipiAyarla(acik);
+      if (kantarAcik && !okuma.brut) bildir('Brüt ağırlığı kantardan okuyun.', true);
+    }
   };
   const bugun = bugunTR();
   const [r, f] = await Promise.all([guvenli(() => api('GET', '/randevular?tarih=' + bugun)), guvenli(() => api('GET', '/fiyatlar/bugun'))]);
@@ -294,15 +301,22 @@ async function ekranOlcum() {
         }
         const r = await guvenli(() => api('POST', `/teslimatlar/${id}/olcum`, govde));
         if (r) { delete okuma[id]; $('.sonuc', k).innerHTML = `<span class="sinif-rozet ${r.sinif === 'ISKARTA' ? 'iskarta' : ''}">${r.sinif === 'ISKARTA' ? 'Iskarta' : r.sinif}</span>`; bildir(r.durum === 'IPTAL' ? 'İkinci ölçüm de ıskarta: teslimat iptal edildi.' : `Sınıf: ${sinifYaz(r.sinif)}`); setTimeout(yukle, 1800); }
-        else if (cihazAcik && !okuma[id]) bildir('Ölçümü cihazdan okuyun.', true);
+        else {
+          // Kayıt reddedildiyse cihaz o arada açılmış ya da kapanmış olabilir; ekran cihazın şu anki durumuna geçer.
+          const acik = await cihazKipi(); if (acik !== cihazAcik) kipiAyarla(acik);
+          if (cihazAcik && !okuma[id]) bildir('Ölçümü cihazdan okuyun.', true);
+        }
       };
     });
   };
   // Otomatik yenileme, okuma sürerken ya da yazılmış/okunmuş bir değer varken ekranı silmez.
   const mesgul = () => okunuyor || Object.keys(okuma).length > 0 || $$('#liste input').some(i => i.value.trim());
   $('#yenile').onclick = yukle;
+  // Sayfa açılırken analiz cihazına bakılır: cihaz kapalıysa elle giriş baştan açık gelir (B-14 eki).
+  const cihazVarMi = async () => { try { await api('GET', '/analiz/anlik'); return true; } catch (h) { return h.kod !== 'CIHAZ_YOK'; } };
+  const cihazKipi = async () => !!oa && oa.kaynak === 'simulator' && await cihazVarMi();
   const oa = await guvenli(() => api('GET', '/olcum-ayari'));
-  cihazAcik = !!oa && oa.kaynak === 'simulator';
+  cihazAcik = await cihazKipi();
   await yukle(); yenileHer(15, () => { if (!mesgul()) yukle(); });
 }
 async function ekranOlcumDuzelt() {
