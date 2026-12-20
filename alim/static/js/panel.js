@@ -88,7 +88,12 @@ async function dilimSecici(kap, tarih, secince) {
   if (!g || g.kapali) { kap.innerHTML = '<div class="bos">Bu gün mal kabulü yok.</div>'; return; }
   const [ah, am] = g.acilis.split(':').map(Number), [kh, km] = g.kapanis.split(':').map(Number);
   const dilimler = [];
-  for (let d = ah * 60 + am; d + 30 <= kh * 60 + km; d += 30) dilimler.push(`${String(Math.floor(d / 60)).padStart(2, '0')}:${String(d % 60).padStart(2, '0')}`);
+  // Dilimler saat başı ve buçukta başlar (sunucu kuralı); açılış 08:05 ise ilk dilim 08:30. Bugün için başlamış dilimler gösterilmez.
+  const s = new Date(), bugun = `${s.getFullYear()}-${String(s.getMonth() + 1).padStart(2, '0')}-${String(s.getDate()).padStart(2, '0')}`;
+  let ilk = Math.ceil((ah * 60 + am) / 30) * 30;
+  if (tarih === bugun) ilk = Math.max(ilk, Math.floor((s.getHours() * 60 + s.getMinutes()) / 30) * 30 + 30);
+  for (let d = ilk; d + 30 <= kh * 60 + km; d += 30) dilimler.push(`${String(Math.floor(d / 60)).padStart(2, '0')}:${String(d % 60).padStart(2, '0')}`);
+  if (!dilimler.length) { kap.innerHTML = '<div class="bos">Bu gün için alınabilecek dilim kalmadı.</div>'; return; }
   kap.innerHTML = `<div class="dilimler">${dilimler.map(s => `<button data-s="${s}">${s}</button>`).join('')}</div>`;
   $$('button', kap).forEach(b => b.onclick = () => secince(`${tarih}T${b.dataset.s}:00+03:00`, b.dataset.s));
 }
