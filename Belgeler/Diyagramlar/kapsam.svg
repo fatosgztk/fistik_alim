@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1150" viewBox="0 0 1800 1150" font-family="DejaVu Sans">
+<defs><marker id="ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2E2A1F"/></marker></defs>
+<rect width="1800" height="1150" fill="white"/>
+<text x="40" y="58" font-size="32" text-anchor="start" fill="#2E2A1F" font-weight="bold">Kapsam diyagramı</text>
+<text x="40" y="92" font-size="17" text-anchor="start" fill="#5E5648">Kim sisteme ne verir,</text>
+<text x="40" y="116" font-size="17" text-anchor="start" fill="#5E5648">sistemden ne alır?</text>
+<rect x="622" y="212" width="556" height="686" rx="26" fill="none" stroke="#5C7F2E" stroke-width="2" stroke-dasharray="10 7"/>
+<text x="1168" y="922" font-size="14" text-anchor="end" fill="#5C7F2E">sistem sınırı</text>
+<rect x="640" y="230" width="520" height="650" rx="20" fill="#E3EFCF" stroke="#5C7F2E" stroke-width="4"/>
+<text x="900.0" y="282" font-size="27" text-anchor="middle" fill="#2E2A1F" font-weight="bold">Siirt Fıstığı Alım ve</text>
+<text x="900.0" y="316" font-size="27" text-anchor="middle" fill="#2E2A1F" font-weight="bold">Üretici Ödeme Sistemi</text>
+<text x="900.0" y="358" font-size="15" text-anchor="middle" fill="#4A5A33">Django web uygulaması · tek alım noktası</text>
+<line x1="680" y1="380" x2="1120" y2="380" stroke="#5C7F2E" stroke-width="1.5"/>
+<text x="680" y="416" font-size="17" text-anchor="start" fill="#5C7F2E" font-weight="bold">Sistemin içinde olanlar</text>
+<circle cx="686" cy="456" r="4.5" fill="#5C7F2E"/>
+<text x="700" y="462" font-size="17" text-anchor="start" fill="#2E2A1F">Üretici kaydı ve hesabı</text>
+<circle cx="686" cy="510" r="4.5" fill="#5C7F2E"/>
+<text x="700" y="516" font-size="17" text-anchor="start" fill="#2E2A1F">Randevu ve mesai</text>
+<circle cx="686" cy="564" r="4.5" fill="#5C7F2E"/>
+<text x="700" y="570" font-size="17" text-anchor="start" fill="#2E2A1F">Tartım (brüt, dara, net)</text>
+<circle cx="686" cy="618" r="4.5" fill="#5C7F2E"/>
+<text x="700" y="624" font-size="17" text-anchor="start" fill="#2E2A1F">Kalite ölçümü ve sınıf</text>
+<circle cx="686" cy="672" r="4.5" fill="#5C7F2E"/>
+<text x="700" y="678" font-size="17" text-anchor="start" fill="#2E2A1F">Tutar, kesinti, avans</text>
+<circle cx="686" cy="726" r="4.5" fill="#5C7F2E"/>
+<text x="700" y="732" font-size="17" text-anchor="start" fill="#2E2A1F">Kabul, itiraz, iptal</text>
+<circle cx="916" cy="456" r="4.5" fill="#5C7F2E"/>
+<text x="930" y="462" font-size="17" text-anchor="start" fill="#2E2A1F">Ödeme kaydı</text>
+<circle cx="916" cy="510" r="4.5" fill="#5C7F2E"/>
+<text x="930" y="516" font-size="17" text-anchor="start" fill="#2E2A1F">Stok</text>
+<circle cx="916" cy="564" r="4.5" fill="#5C7F2E"/>
+<text x="930" y="570" font-size="17" text-anchor="start" fill="#2E2A1F">Komisyoncu satışı</text>
+<circle cx="916" cy="618" r="4.5" fill="#5C7F2E"/>
+<text x="930" y="624" font-size="17" text-anchor="start" fill="#2E2A1F">Düzeltme talebi ve onay</text>
+<circle cx="916" cy="672" r="4.5" fill="#5C7F2E"/>
+<text x="930" y="678" font-size="17" text-anchor="start" fill="#2E2A1F">Raporlar</text>
+<circle cx="916" cy="726" r="4.5" fill="#5C7F2E"/>
+<text x="930" y="732" font-size="17" text-anchor="start" fill="#2E2A1F">Denetim izi</text>
+<text x="900.0" y="850" font-size="14" text-anchor="middle" fill="#4A5A33">Hiçbir kayıt silinmez · her rol yalnızca kendi işini yapar</text>
+<rect x="40" y="288" width="220" height="84" rx="16" fill="#FFF8E8" stroke="#8A6A45" stroke-width="2.5"/>
+<text x="150" y="337" font-size="21" text-anchor="middle" fill="#2E2A1F" font-weight="bold">Üretici</text>
+<line x1="262" y1="314" x2="636" y2="314" stroke="#2E2A1F" stroke-width="2" marker-end="url(#ok)"/>
+<line x1="638" y1="346" x2="266" y2="346" stroke="#2E2A1F" stroke-width="2" marker-end="url(#ok)"/>
+<text x="450" y="280" font-size="15" text-anchor="middle" fill="#2E2A1F">randevu isteği, randevu iptali,</text>
+<text x="450" y="300" font-size="15" text-anchor="middle" fill="#2E2A1F">şifre değişikliği</text>
+<text x="450" y="374" font-size="15" text-anchor="middle" fill="#2E2A1F">randevu durumu, hesap ekstresi,</text>
+<text x="450" y="394" font-size="15" text-anchor="middle" fill="#2E2A1F">günün fiyatı</text>
+<rect x="40" y="508" width="220" height="84" rx="16" fill="#FFF8E8" stroke="#8A6A45" stroke-width="2.5"/>
+<text x="150" y="557" font-size="21" text-anchor="middle" fill="#2E2A1F" font-weight="bold">Kantarcı</text>
+<line x1="262" y1="534" x2="636" y2="534" stroke="#2E2A1F" stroke-width="2" marker-end="url(#ok)"/>
+<line x1="638" y1="566" x2="266" y2="566" stroke="#2E2A1F" stroke-width="2" marker-end="url(#ok)"/>
+<text x="450" y="481" font-size="15" text-anchor="middle" fill="#2E2A1F">üretici kaydı ve hesabı, teslimat,</text>
+<text x="450" y="500" font-size="15" text-anchor="middle" fill="#2E2A1F">telefonla randevu, kabul / itiraz /</text>
+<text x="450" y="520" font-size="15" text-anchor="middle" fill="#2E2A1F">iptal, düzeltme talebi</text>
+<text x="450" y="594" font-size="15" text-anchor="middle" fill="#2E2A1F">net ağırlık, sınıf, ödenecek</text>
+<text x="450" y="614" font-size="15" text-anchor="middle" fill="#2E2A1F">tutar, randevu listesi</text>
+<rect x="40" y="728" width="220" height="84" rx="16" fill="#FFF8E8" stroke="#8A6A45" stroke-width="2.5"/>
+<text x="150" y="777" font-size="21" text-anchor="middle" fill="#2E2A1F" font-weight="bold">Kalite kontrolcü</text>
+<line x1="262" y1="754" x2="636" y2="754" stroke="#2E2A1F" stroke-width="2" marker-end="url(#ok)"/>
+<line x1="638" y1="786" x2="266" y2="786" stroke="#2E2A1F" stroke-width="2" marker-end="url(#ok)"/>
+<text x="450" y="720" font-size="15" text-anchor="middle" fill="#2E2A1F">analizi başlat, ölçümü kaydet</text>
+<text x="450" y="740" font-size="15" text-anchor="middle" fill="#2E2A1F">(cihaz yoksa elle), düzeltme talebi</text>
+<text x="450" y="814" font-size="15" text-anchor="middle" fill="#2E2A1F">ölçüm kuyruğu, anlık değerler,</text>
+<text x="450" y="834" font-size="15" text-anchor="middle" fill="#2E2A1F">sınıf</text>
+<rect x="1540" y="358" width="220" height="84" rx="16" fill="#FFF8E8" stroke="#8A6A45" stroke-width="2.5"/>
+<text x="1650" y="407" font-size="21" text-anchor="middle" fill="#2E2A1F" font-weight="bold">Muhasebe</text>
+<line x1="1538" y1="384" x2="1164" y2="384" stroke="#2E2A1F" stroke-width="2" marker-end="url(#ok)"/>
+<line x1="1162" y1="416" x2="1534" y2="416" stroke="#2E2A1F" stroke-width="2" marker-end="url(#ok)"/>
+<text x="1350" y="350" font-size="15" text-anchor="middle" fill="#2E2A1F">IBAN, avans, ödeme (nakit / havale),</text>
+<text x="1350" y="370" font-size="15" text-anchor="middle" fill="#2E2A1F">fiyat farkı ve ödeme iptal talebi</text>
+<text x="1350" y="444" font-size="15" text-anchor="middle" fill="#2E2A1F">ödenmemişler, üretici cari,</text>
+<text x="1350" y="464" font-size="15" text-anchor="middle" fill="#2E2A1F">ödeme listesi</text>
+<rect x="1540" y="638" width="220" height="84" rx="16" fill="#FFF8E8" stroke="#8A6A45" stroke-width="2.5"/>
+<text x="1650" y="687" font-size="21" text-anchor="middle" fill="#2E2A1F" font-weight="bold">Yönetici</text>
+<line x1="1538" y1="664" x2="1164" y2="664" stroke="#2E2A1F" stroke-width="2" marker-end="url(#ok)"/>
+<line x1="1162" y1="696" x2="1534" y2="696" stroke="#2E2A1F" stroke-width="2" marker-end="url(#ok)"/>
+<text x="1350" y="592" font-size="15" text-anchor="middle" fill="#2E2A1F">fiyat, kesinti, eşik, mesai, kapasite,</text>
+<text x="1350" y="611" font-size="15" text-anchor="middle" fill="#2E2A1F">cihaz kaynağı, onay / red, stok çıkışı,</text>
+<text x="1350" y="630" font-size="15" text-anchor="middle" fill="#2E2A1F">komisyoncu satışı, personel hesapları,</text>
+<text x="1350" y="650" font-size="15" text-anchor="middle" fill="#2E2A1F">üretici aktif / pasif</text>
+<text x="1350" y="724" font-size="15" text-anchor="middle" fill="#2E2A1F">raporlar, stok, bekleyen talepler,</text>
+<text x="1350" y="744" font-size="15" text-anchor="middle" fill="#2E2A1F">denetim izi</text>
+<path d="M612,40 h240 v78 l-12,12 h-240 v-78 z" fill="#D9D2C2" stroke="#8C8475" stroke-width="2"/>
+<rect x="600" y="52" width="240" height="78" fill="#F1ECE1" stroke="#8C8475" stroke-width="2"/>
+<text x="720" y="91" font-size="19" text-anchor="middle" fill="#2E2A1F" font-weight="bold">Kantar</text>
+<text x="720" y="115" font-size="14" text-anchor="middle" fill="#5E5648">bu sürümde simülatör</text>
+<line x1="698" y1="228" x2="698" y2="140" stroke="#2E2A1F" stroke-width="2" marker-end="url(#ok)"/>
+<line x1="742" y1="140" x2="742" y2="226" stroke="#2E2A1F" stroke-width="2" marker-end="url(#ok)"/>
+<text x="686" y="172" font-size="15" text-anchor="end" fill="#2E2A1F">tartımı</text>
+<text x="686" y="192" font-size="15" text-anchor="end" fill="#2E2A1F">başlat</text>
+<text x="754" y="172" font-size="15" text-anchor="start" fill="#2E2A1F">sabitlenmiş</text>
+<text x="754" y="192" font-size="15" text-anchor="start" fill="#2E2A1F">brüt / dara</text>
+<path d="M972,40 h240 v78 l-12,12 h-240 v-78 z" fill="#D9D2C2" stroke="#8C8475" stroke-width="2"/>
+<rect x="960" y="52" width="240" height="78" fill="#F1ECE1" stroke="#8C8475" stroke-width="2"/>
+<text x="1080" y="91" font-size="19" text-anchor="middle" fill="#2E2A1F" font-weight="bold">Analiz cihazı</text>
+<text x="1080" y="115" font-size="14" text-anchor="middle" fill="#5E5648">bu sürümde simülatör</text>
+<line x1="1058" y1="228" x2="1058" y2="140" stroke="#2E2A1F" stroke-width="2" marker-end="url(#ok)"/>
+<line x1="1102" y1="140" x2="1102" y2="226" stroke="#2E2A1F" stroke-width="2" marker-end="url(#ok)"/>
+<text x="1046" y="172" font-size="15" text-anchor="end" fill="#2E2A1F">analizi başlat</text>
+<text x="1046" y="192" font-size="15" text-anchor="end" fill="#2E2A1F">(numune)</text>
+<text x="1114" y="172" font-size="15" text-anchor="start" fill="#2E2A1F">çıtlak, kusurlu,</text>
+<text x="1114" y="192" font-size="15" text-anchor="start" fill="#2E2A1F">nem</text>
+<rect x="40" y="945" width="840" height="170" rx="16" fill="#FAF7F0" stroke="#8C8475" stroke-width="2" />
+<text x="66" y="983" font-size="18" text-anchor="start" fill="#2E2A1F" font-weight="bold">Sistemi kullanmayan dış taraflar (yalnızca kaydı tutulur)</text>
+<text x="66" y="1019" font-size="15" text-anchor="start" fill="#2E2A1F" font-weight="bold">Komisyoncu</text>
+<text x="260" y="1019" font-size="15" text-anchor="start" fill="#4F483C">il dışı alıcı; satışını yönetici girer, tahsilat sistem dışında (B-59–B-61)</text>
+<text x="66" y="1049" font-size="15" text-anchor="start" fill="#2E2A1F" font-weight="bold">Banka</text>
+<text x="260" y="1049" font-size="15" text-anchor="start" fill="#4F483C">havale bankada yapılır; sistem yalnızca ödeme kaydını tutar (B-30)</text>
+<rect x="920" y="945" width="840" height="170" rx="16" fill="#FAF7F0" stroke="#8C8475" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="946" y="983" font-size="18" text-anchor="start" fill="#2E2A1F" font-weight="bold">Kapsam dışı (bu sistem yapmaz)</text>
+<text x="946" y="1019" font-size="15" text-anchor="start" fill="#2E2A1F" font-weight="bold">Resmî belgeler</text>
+<text x="1140" y="1019" font-size="15" text-anchor="start" fill="#4F483C">müstahsil makbuzu, vergi dairesi bildirimi (B-27)</text>
+<text x="946" y="1049" font-size="15" text-anchor="start" fill="#2E2A1F" font-weight="bold">Uzaktan kimlik</text>
+<text x="1140" y="1049" font-size="15" text-anchor="start" fill="#4F483C">e-Devlet, SMS doğrulama; kimlik kantarda yüz yüze (B-55, B-56)</text>
+<text x="946" y="1079" font-size="15" text-anchor="start" fill="#2E2A1F" font-weight="bold">Kooperatif ve şubeler</text>
+<text x="1140" y="1079" font-size="15" text-anchor="start" fill="#4F483C">tek alım noktası; aracı ve şube yok (B-01, B-03, B-05)</text>
+<text x="1760" y="50" font-size="14" text-anchor="end" fill="#5E5648">kişi (rol)  ·  cihaz  ·  ok yönü = verinin gittiği yön</text>
+</svg>
